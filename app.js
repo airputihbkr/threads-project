@@ -1,4 +1,4 @@
-const API_URL='https://script.google.com/macros/s/AKfycbx18ZnXy67dFkLdyNB5f9mOOmmOa_pHsFUnIMbGcalOXOGsLj-H_WNMbfJWbKn0XANOXg/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbwDyCA26-rTsGyvQWqH5YpHxkETwehOyCxqkIsG0Iciw2wB6EcSbHFaP52GaoQXGLztpw/exec';
 const $=s=>document.querySelector(s), num=x=>Number(x)||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>num(n).toLocaleString('id-ID');
