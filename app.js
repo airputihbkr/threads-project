@@ -13,10 +13,11 @@ carousel:{t:'Carousel Planner',i:'layers',s:'Carousel Planner',f:[['Post ID','po
 tracker:{t:'Publishing Tracker',i:'send',s:'Publishing Tracker',f:[['Post ID','post'],...f('Publish Date:date,Published URL:url,Views:number,Likes:number,Replies:number,Reposts:number,Link Clicks:number,Orders:number,Revenue:number,Commission:number,Notes:area')],cols:['Post ID','Publish Date','Views','Link Clicks','Orders','Commission','CTR','Conversion Rate'],date:'Publish Date'},
 weekly:{t:'Weekly Review',i:'clipboard-check',s:'Weekly Review',f:f('Week:week,Start Date:date,Key Findings:area,Next Actions:area'),cols:['Week','Start Date','End Date','Total Posts','Total Views','Total Clicks','Total Orders','Total Commission','Best Post ID','Best Product']}
 };
+M.bank={t:'Bank Konten',i:'library',s:'Content Bank',f:[['Category','sel',CAT],...f('Hook / Headline,Caption:area,CTA')],cols:['Category','Hook / Headline','CTA'],filter:['Category']};
 const NAV=[['dashboard','Dashboard','layout-dashboard'],...Object.entries(M).map(([k,m])=>[k,m.t,m.i]),['settings','Settings','settings']];
 let DB=null, st={}, busy=false, lastError='';
 const page=()=>location.hash.slice(1)||'dashboard';
-const keyOf=m=>({products:'Product ID',calendar:'Post ID',carousel:'Row ID',tracker:'Post ID',weekly:'Week'})[m];
+const keyOf=m=>({products:'Product ID',calendar:'Post ID',carousel:'Row ID',tracker:'Post ID',weekly:'Week',bank:'Content ID'})[m];
 
 function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.style.background=bad?'#DC2626':'#16A34A';t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',4000);}
 async function api(body,msg){
@@ -66,6 +67,7 @@ function rowsOnly(p,m){
     const id=esc(x[keyOf(p)]),prod=p==='carousel'&&DB['Product Research'].find(y=>y['Product ID']===x['Product ID']);
     return `<tr>${m.cols.map((c,i)=>`<td>${esc(/CTR|Rate/.test(c)?x[c]+'%':x[c])}${i?'':`<small>${esc(x['Product ID']||x['Post ID']||'')}</small>`}${c==='Product Name'&&prod?`<small>${esc(prod.Category)}</small>`:''}</td>`).join('')}<td>
     ${p==='carousel'?`<button data-move="-1" data-id="${id}">↑</button> <button data-move="1" data-id="${id}">↓</button> ${link(prod?.['Product URL'],'Produk')} ${link(x['Product Affiliate URL'],'Affiliate')}`:''}
+    ${p==='bank'?`<button data-copy="${esc([x['Hook / Headline'],x.Caption,x.CTA].join('\n\n'))}">Salin</button> <button data-use="${id}">Pakai ke jadwal</button>`:''}
     ${p==='tracker'?link(x['Published URL'],'Buka'):''}
     <button data-edit="${id}">Edit</button> <button class="del" data-del="${id}">Hapus</button></td></tr>`;}))+
     (pages>1?`<div class="bar"><button data-pg="-1">Sebelumnya</button> ${st.pg}/${pages} <button data-pg="1">Berikutnya</button></div>`:'');
@@ -110,7 +112,8 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='menu')return $('aside').classList.toggle('open');
   if(e.target.closest('nav a'))$('aside').classList.remove('open');
   const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=page(),m=M[p];
-  if(d.copy){e.preventDefault();navigator.clipboard.writeText(d.copy).then(()=>toast('Link disalin'));}
+  if(d.copy){e.preventDefault();navigator.clipboard.writeText(d.copy).then(()=>toast('Disalin'));}
+  else if(d.use){const x=DB['Content Bank'].find(y=>y['Content ID']===d.use);dialog('<label>Pilih jadwal'+input(['Post ID','post'],'')+'</label>',v=>api({action:'save',sheet:'Content Calendar',id:v['Post ID'],data:{'Hook / Headline':x['Hook / Headline'],Caption:x.Caption,CTA:x.CTA,'Product Category':x.Category}},'Konten masuk ke jadwal'));}
   else if(d.edit)edit(p,d.edit);
   else if(d.del)dialog('<p>Hapus data ini? Tindakan ini tidak bisa dibatalkan.</p>',()=>api({action:'delete',sheet:m.s,id:d.del},'Data dihapus'));
   else if(d.move){if(await api({action:'move',id:d.id,dir:+d.move},'Urutan diubah'))render();}
