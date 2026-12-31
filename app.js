@@ -23,10 +23,8 @@ function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.style.background
 async function api(body,msg){
   if(busy)return false;busy=true;document.body.style.cursor='wait';
   try{
-    let pw='';try{pw=localStorage.pw||''}catch{}
-    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...body,secret:pw})});
+    const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});
     const j=await r.json();
-    if(j.error==='Secret salah'){const p=prompt('Masukkan SECRET (sama dengan di Apps Script)');if(p){localStorage.pw=p.trim();busy=false;return await api(body,msg);}}
     if(!j.ok)throw Error(j.error);
     DB=j.data;st.file=j.spreadsheet;lastError='';if(msg)toast(msg);return true;
   }catch(e){lastError=e.message;toast(e.message,true);return false;}
