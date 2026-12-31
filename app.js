@@ -1,4 +1,4 @@
-const API_URL='https://script.google.com/macros/s/AKfycbwDyCA26-rTsGyvQWqH5YpHxkETwehOyCxqkIsG0Iciw2wB6EcSbHFaP52GaoQXGLztpw/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbx18ZnXy67dFkLdyNB5f9mOOmmOa_pHsFUnIMbGcalOXOGsLj-H_WNMbfJWbKn0XANOXg/exec';
 const $=s=>document.querySelector(s), num=x=>Number(x)||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>num(n).toLocaleString('id-ID');
@@ -66,6 +66,7 @@ function rowsOnly(p,m){
     return `<tr>${m.cols.map((c,i)=>`<td>${esc(/CTR|Rate/.test(c)?x[c]+'%':x[c])}${i?'':`<small>${esc(x['Product ID']||x['Post ID']||'')}</small>`}${c==='Product Name'&&prod?`<small>${esc(prod.Category)}</small>`:''}</td>`).join('')}<td>
     ${p==='carousel'?`<button data-move="-1" data-id="${id}">↑</button> <button data-move="1" data-id="${id}">↓</button> ${link(prod?.['Product URL'],'Produk')} ${link(x['Product Affiliate URL'],'Affiliate')}`:''}
     ${p==='bank'?`<button data-copy="${esc([x['Hook / Headline'],x.Caption,x.CTA].join('\n\n'))}">Salin</button> <button data-use="${id}">Pakai ke jadwal</button>`:''}
+    ${p==='products'?['Product URL','Affiliate URL'].map(k=>{const u=String(x[k]||'').trim();if(!u)return '';const full=/^https?:\/\//i.test(u)?u:'https://'+u;return `<div>${k}: ${link(full,esc(u.length>40?u.slice(0,40)+'...':u))}</div>`;}).join(''):''}
     ${p==='tracker'?link(x['Published URL'],'Buka'):''}
     <button data-edit="${id}">Edit</button> <button class="del" data-del="${id}">Hapus</button></td></tr>`;}))+
     (pages>1?`<div class="bar"><button data-pg="-1">Sebelumnya</button> ${st.pg}/${pages} <button data-pg="1">Berikutnya</button></div>`:'');
